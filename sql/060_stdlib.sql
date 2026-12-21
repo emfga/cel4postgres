@@ -374,7 +374,7 @@ $$;
 -- Relations: four shared impls over cel._compare, which already
 -- implements the numeric cross-type matrix. NaN is screened first:
 -- a relation with a NaN operand is false, not an error, as in
--- IEEE 754 and cel-go's relation bindings (measured v0.33.1:
+-- IEEE 754 and cel-go's relation bindings (measured v0.33.5:
 -- `n < 1.0`, `n <= n`, `!(n < 1.0)` give false, false, true). The
 -- three-way _compare still errors on NaN, because the callers that
 -- need an order (math.greatest, sort) have none to give.

@@ -1,7 +1,7 @@
 -- The optionals extension, part one: the optional_type opaque type
 -- and the optional.of / optional.ofNonZeroValue / optional.none /
 -- value / hasValue functions (cel-go cel/library.go optionals, pinned
--- v0.33.1, library version 4). Part two, further down, adds the
+-- v0.33.5, library version 4). Part two, further down, adds the
 -- optional-syntax sugar (x.?f, [?x], {?k: v}), or / orValue, and the
 -- optMap/optFlatMap macros.
 --

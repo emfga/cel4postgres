@@ -1,5 +1,5 @@
 -- The encoders extension (cel-go ext/encoders.go at the pinned
--- v0.33.1): base64.encode / base64.decode, and from library version
+-- v0.33.5): base64.encode / base64.decode, and from library version
 -- 2 their URL-safe twins base64.encodeUrl / base64.decodeUrl.
 -- Registered under the 'encoders' env.
 --

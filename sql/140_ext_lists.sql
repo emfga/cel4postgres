@@ -1,4 +1,4 @@
--- The lists extension (cel-go ext/lists.go at the pinned v0.33.1,
+-- The lists extension (cel-go ext/lists.go at the pinned v0.33.5,
 -- library version 5): slice, flatten, sort, sortBy (macro over
 -- @sortByAssociatedKeys), lists.range, reverse, distinct, and the
 -- membership tests hasOnly / hasAny / hasAll / hasExactly.

@@ -3,7 +3,7 @@ module github.com/emfga/cel4postgres
 go 1.27
 
 require (
-	cel.dev/cel-go v0.33.1
+	cel.dev/cel-go v0.33.5
 	cel.dev/expr v0.27.0
 	github.com/jackc/pgx/v5 v5.13.0
 	google.golang.org/protobuf v1.36.12
