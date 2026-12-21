@@ -166,6 +166,26 @@ const (
 // libraryCases are keyed by corpus file name, which selects the env
 // exactly as it does for that file (EnvFor).
 var libraryCases = map[string][]libraryCase{
+	// The corpus orders no NaN and no infinity against an int or a
+	// uint. A NaN operand makes every relation false, never an error.
+	"comparisons": {
+		{"double('NaN') < 1.0", value},
+		{"double('NaN') > 1.0", value},
+		{"double('NaN') <= double('NaN')", value},
+		{"double('NaN') >= 1.0", value},
+		{"!(double('NaN') < 1.0)", value},
+		{"double('NaN') < 1", value},
+		{"1u >= double('NaN')", value},
+		{"double('NaN') == double('NaN')", value},
+		{"[double('NaN')] == [double('NaN')]", value},
+		{"double('-Inf') > 1000.0", value},
+		{"!(double('-Inf') > 1000.0)", value},
+		{"double('-Inf') < -9223372036854775808", value},
+		{"double('Inf') > 18446744073709551615u", value},
+		{"double('-Inf') - double('Inf')", value},
+		{"int(double('-Inf'))", evalError},
+		{"uint(double('NaN'))", evalError},
+	},
 	"lists_ext": {
 		{"[].hasOnly([1, 2])", value},
 		{"[1, 1, 2].hasOnly([1, 2, 3])", value},
@@ -258,7 +278,7 @@ func TestLibraryCases(t *testing.T) {
 	}
 
 	for _, file := range []string{
-		"encoders_ext", "lists_ext", "optionals",
+		"comparisons", "encoders_ext", "lists_ext", "optionals",
 	} {
 		for i, lc := range libraryCases[file] {
 			name := fmt.Sprintf("%s/%02d", file, i)

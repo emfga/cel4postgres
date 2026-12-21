@@ -372,7 +372,22 @@ AS $$
 $$;
 
 -- Relations: four shared impls over cel._compare, which already
--- implements the numeric cross-type matrix and NaN unorderability.
+-- implements the numeric cross-type matrix. NaN is screened first:
+-- a relation with a NaN operand is false, not an error, as in
+-- IEEE 754 and cel-go's relation bindings (measured v0.33.1:
+-- `n < 1.0`, `n <= n`, `!(n < 1.0)` give false, false, true). The
+-- three-way _compare still errors on NaN, because the callers that
+-- need an order (math.greatest, sort) have none to give.
+
+CREATE OR REPLACE FUNCTION cel._any_nan(a jsonb, b jsonb)
+RETURNS boolean
+LANGUAGE sql
+IMMUTABLE PARALLEL SAFE
+SET search_path = cel, pg_temp
+AS $$
+  SELECT (a ->> '@t' = 'double' AND a ->> 'v' = 'NaN')
+      OR (b ->> '@t' = 'double' AND b ->> 'v' = 'NaN');
+$$;
 
 CREATE OR REPLACE FUNCTION cel._f_lt(args jsonb[])
 RETURNS jsonb
@@ -381,8 +396,12 @@ IMMUTABLE PARALLEL SAFE
 SET search_path = cel, pg_temp
 AS $$
 DECLARE
-  c jsonb := cel._compare(args[1], args[2]);
+  c jsonb;
 BEGIN
+  IF cel._any_nan(args[1], args[2]) THEN
+    RETURN cel._bool_val(false);
+  END IF;
+  c := cel._compare(args[1], args[2]);
   IF cel._is_error(c) THEN RETURN c; END IF;
   RETURN cel._bool_val((c ->> 'v')::int < 0);
 END;
@@ -395,8 +414,12 @@ IMMUTABLE PARALLEL SAFE
 SET search_path = cel, pg_temp
 AS $$
 DECLARE
-  c jsonb := cel._compare(args[1], args[2]);
+  c jsonb;
 BEGIN
+  IF cel._any_nan(args[1], args[2]) THEN
+    RETURN cel._bool_val(false);
+  END IF;
+  c := cel._compare(args[1], args[2]);
   IF cel._is_error(c) THEN RETURN c; END IF;
   RETURN cel._bool_val((c ->> 'v')::int <= 0);
 END;
@@ -409,8 +432,12 @@ IMMUTABLE PARALLEL SAFE
 SET search_path = cel, pg_temp
 AS $$
 DECLARE
-  c jsonb := cel._compare(args[1], args[2]);
+  c jsonb;
 BEGIN
+  IF cel._any_nan(args[1], args[2]) THEN
+    RETURN cel._bool_val(false);
+  END IF;
+  c := cel._compare(args[1], args[2]);
   IF cel._is_error(c) THEN RETURN c; END IF;
   RETURN cel._bool_val((c ->> 'v')::int > 0);
 END;
@@ -423,8 +450,12 @@ IMMUTABLE PARALLEL SAFE
 SET search_path = cel, pg_temp
 AS $$
 DECLARE
-  c jsonb := cel._compare(args[1], args[2]);
+  c jsonb;
 BEGIN
+  IF cel._any_nan(args[1], args[2]) THEN
+    RETURN cel._bool_val(false);
+  END IF;
+  c := cel._compare(args[1], args[2]);
   IF cel._is_error(c) THEN RETURN c; END IF;
   RETURN cel._bool_val((c ->> 'v')::int >= 0);
 END;
