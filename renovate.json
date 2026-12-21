@@ -73,6 +73,12 @@
       ]
     },
     {
+      "description": "PostgreSQL stays on major 18 until 19 is generally available on Amazon RDS, the platform the install story is measured against. Raise this bound by hand then.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres"],
+      "allowedVersions": "/^18([.-]|$)/"
+    },
+    {
       "description": "A PostgreSQL major changes the server every test and release check runs against",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["postgres"],
